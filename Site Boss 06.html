@@ -2574,7 +2574,8 @@ function finish(ok,why){if(G.scene!=='play')return;const d=G.day,bonus=ok?Math.r
 /* ---------- first screen: the crane sets the name of the game on the ground ---------- */
 let tsl=null;
 function stepTitle(dt){const a=G.tt,b=G.tt+=dt,LAND=2.300;if(b<LAND)TP.position.y=9.500*Math.pow(1-b/LAND,1.250);else{if(a<LAND||TP.position.y>0){TP.position.y=0;if(a<LAND){sfx.thud();if(!calm)cam.shake=.8;for(let i=0;i<46;i++)fx.puff(rnd(-3.200,3.200),.15,2.700+rnd(0,.5),rnd(-2.500,2.500),rnd(.2,1.300),rnd(.4,2.600),rnd(.7,1.300),rnd(.9,1.700),[.95,.82,.62],.6)}}if(b>LAND+.25)$('bars').classList.add('off')}
- if(b>LAND+.2){if(walkFree(hero,0,6.300,4.200,dt)){turn(hero,0,dt*9);hero.act='cross'}walkFree(cat,1.250,6.500,3.900,dt)&&turn(cat,-.25,dt*8)}if(b>LAND+.9)$('title').classList.add('go');if(calm){hero.x=0;hero.z=6.300;hero.yaw=0;hero.act='cross';cat.x=1.250;cat.z=6.500;cat.yaw=-.25}}
+ if(b>LAND+.2){if(walkFree(hero,0,6.300,4.200,dt)){turn(hero,0,dt*9);hero.act='cross'}walkFree(cat,1.250,6.500,3.900,dt)&&turn(cat,-.25,dt*8)}if(b>LAND+.9)$('title').classList.add('go');if(calm){hero.x=0;hero.z=6.300;hero.yaw=0;hero.act='cross';cat.x=1.250;cat.z=6.500;cat.yaw=-.25}
+ if(role==='cat'&&npc.eng){const e=npc.eng;e.J.root.visible=true;Object.assign(e,{x:hero.x,z:hero.z,y:0,yaw:hero.yaw,v:hero.v,act:hero.act,mood:'',held:0})}}
 function walkFree(o,x,z,v,dt){const dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz);if(d<.08){o.v=0;return true}const s=Math.min(v,d*4+.4);o.x+=dx/d*Math.min(d,s*dt);o.z+=dz/d*Math.min(d,s*dt);o.v=s;turn(o,Math.atan2(dx,dz),dt*10);return false}
 
 /* ---------- camera ---------- */
