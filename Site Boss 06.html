@@ -1797,10 +1797,10 @@ function srCape(){if(srCape.m)return srCape.m;const cv=document.createElement('c
  g.fillStyle='#0e9f95';g.fillRect(0,0,128,192);g.fillStyle='#c8ef2a';g.fillRect(0,0,128,12);g.fillRect(0,0,9,192);g.fillRect(119,0,9,192);g.fillRect(0,180,128,12);
  g.beginPath();g.arc(64,100,32,0,7);g.fillStyle='#ffd21a';g.fill();g.lineWidth=6;g.strokeStyle='#1e1c1a';g.stroke();g.fillStyle='#1e1c1a';g.beginPath();g.ellipse(64,110,12,10,0,0,7);g.fill();
  for(const [x,y] of [[49,93],[58,84],[70,84],[79,93]]){g.beginPath();g.ellipse(x,y,5,6.5,0,0,7);g.fill()}
- const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const ge=new T.PlaneGeometry(.30,.46,4,10);ge.rotateX(-PI/2);ge.translate(0,.16,-.09);
+ const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const ge=new T.PlaneGeometry(.30,.46,4,10);ge.rotateX(-PI/2);ge.translate(0,.148,-.09);
  const m=new T.Mesh(ge,new T.MeshStandardMaterial({map:tx,side:T.DoubleSide,roughness:.85}));m.castShadow=true;m.visible=false;m.userData.b=Float32Array.from(ge.attributes.position.array);cat.J.body.add(m);return srCape.m=m}
 function srCapeTick(fly){const m=srCape(),P=m.geometry.attributes.position,b=m.userData.b;for(let i=0;i<P.count;i++){const x=b[i*3],y=b[i*3+1],z=b[i*3+2],u=cl((.14-z)/.46,0,1);
-  P.setXYZ(i,x*(1+.55*u),y-.06*(1-fly)*u*u+Math.sin(time*15-u*6+x*8)*.035*u*(.35+fly)+.05*fly*u,z-.03*u*fly)}P.needsUpdate=true;m.geometry.computeVertexNormals()}
+  const X=x*(1+.42*u),dr=(1-fly*.75)*Math.min(1,(X*X)/(.165*.165))*.12,hg=(1-fly)*Math.max(0,u-.78)*.42;P.setXYZ(i,X*(1-.25*dr/.12),y-dr-hg-.05*(1-fly)*u*u+Math.sin(time*15-u*6+x*8)*.035*u*(.25+fly)+.05*fly*u,z-.03*u*fly+hg*.15)}P.needsUpdate=true;m.geometry.computeVertexNormals()}
 function srFly(c,t,a,b,P0,P1,lift){if(P0===c.cp)lift=Math.max(lift??.8,2.2);const k=sm(a,b,t),q=(k,i)=>{const u=1-k;return u*u*P0[i]+2*u*k*((P0[i]+P1[i])/2+(i===1?(lift??.8):0))+k*k*P1[i]},k2=Math.min(1,k+.03),k1=k2-.03;
  cat.x=q(k,0);cat.y=q(k,1);cat.z=q(k,2);const dx=q(k2,0)-q(k1,0),dy=q(k2,1)-q(k1,1),dz=q(k2,2)-q(k1,2),hz=Math.hypot(dx,dz);if(hz>1e-4)cat.yaw=Math.atan2(dx,dz);cat.J.root.rotation.x=cl(Math.atan2(-dy,hz+1e-4),-.75,.75);cat.act5='air';c.spd=k>0&&k<1?1:0;return k}
 function srCam(c,fx,fy,w,h,zm){c.fx=fx;c.fy=fy;c.w=c.pc?w*1.2:w;c.h=c.pc?h*1.2:h;c.zm=c.pc?zm*.45:zm}
@@ -1894,14 +1894,25 @@ function srSuitG(){if(srSuitG.g)return srSuitG.g;const J=cat.J,mt=(c,r)=>new T.M
  const rc=new T.Mesh(new T.SphereGeometry(1,22,12,0,PI*2,0,PI/2),O);rc.rotation.x=-PI/2;rc.scale.set(.126,.075,.118);rc.position.set(0,-.004,-.206);
  const wb=new T.Mesh(new T.TorusGeometry(1,.075,6,30),Y);wb.scale.set(.130,.122,.12);wb.position.set(0,-.004,-.094);
  for(const m of [sh,rc,wb]){m.castShadow=true;br.add(m)}br.visible=false;J.body.add(br);
- // the helmet: an orange hard hat with two pointed ears, a brim and a yellow stripe
- const hm=new T.Group;hm.position.set(0,.108,-.008);hm.rotation.x=-.13;
- const dome=new T.Mesh(new T.SphereGeometry(1,30,14,0,PI*2,0,PI/2),O);dome.scale.set(.132,.122,.138);
- const brim=new T.Mesh(new T.CylinderGeometry(1,1,.014,34),Dk);brim.scale.set(.160,1,.166);brim.position.set(0,.002,.006);
- const st=new T.Mesh(new T.BoxGeometry(.03,.02,.24),Y);st.position.set(0,.118,0);
- const paw=new T.Mesh(new T.CircleGeometry(.026,18),Y);paw.position.set(0,.07,.118);paw.rotation.x=-.55;
- hm.add(dome,brim,st,paw);for(const q of [-1,1]){const e=new T.Mesh(new T.ConeGeometry(.034,.10,12),O);e.position.set(q*.072,.128,-.004);e.rotation.z=-q*.32;e.castShadow=true;hm.add(e);const n=new T.Mesh(new T.ConeGeometry(.018,.06,10),Y);n.position.set(q*.074,.122,.016);n.rotation.z=-q*.32;hm.add(n)}
- dome.castShadow=true;hm.visible=false;J.head.add(hm);return srSuitG.g={br,hm}}
+ // the cowl: an orange hood over the head with holes for the eyes and the ears, like a mask
+ const hm=new T.Group,SX=.1655,SY=.1375,SZ=.1395,hole=(X,Y,Z)=>{let e=9;if(Z>.02)for(const q of [-1,1]){const ex=(X-q*.067)/.047,ey=(Y-.036-(X*q-.067)*.18)/.050;e=Math.min(e,Math.sqrt(ex*ex+ey*ey))}
+  const ax=Math.abs(X),ym=Z>.03?(ax<.07?mix(.026,-.020,ax/.07):mix(-.020,-.034,sm(.07,.13,ax))):-.034;let ea=9;for(const q of [-1,1]){const dx=(X-q*.152)/.052,dy=(Y-.078)/.050,dz=(Z-.036)/.060;ea=Math.min(ea,Math.sqrt(dx*dx+dy*dy+dz*dz))}
+  return Math.min(e,ea,1+(Y-ym)/.008)}; // below 1 is a hole, 1 to 1.3 is the dark rim
+ const cc=document.createElement('canvas');cc.width=1024;cc.height=512;const cx=cc.getContext('2d'),id=cx.createImageData(1024,512),dd=id.data;
+ for(let py=0;py<512;py++){const th=(py+.5)/512*2.0,st=Math.sin(th),y=Math.cos(th);for(let px=0;px<1024;px++){const ph=(px+.5)/1024*PI*2,x=-Math.cos(ph)*st,z=Math.sin(ph)*st,h=hole(x*SX,.030+y*SY,.015+z*SZ),o=(py*1024+px)*4,r=sm(1.0,1.32,h),hl=.92+.08*y;
+   dd[o]=(200+55*r)*hl;dd[o+1]=(84+38*r)*hl;dd[o+2]=(8+10*r)*hl;dd[o+3]=h<1?0:255}}
+ cx.putImageData(id,0,0);const ct=new T.CanvasTexture(cc);ct.colorSpace=T.SRGBColorSpace;ct.anisotropy=4;
+ const cw=new T.Mesh(new T.SphereGeometry(1,96,64,0,PI*2,0,2.0),new T.MeshStandardMaterial({map:ct,alphaTest:.5,side:T.DoubleSide,roughness:.42,metalness:.05}));cw.scale.set(SX,SY,SZ);cw.position.set(0,.030,.015);cw.castShadow=true;hm.add(cw);
+ hm.visible=false;J.head.add(hm);
+ // the chest badge: a yellow circle with a big S for Saadoun
+ const ec=document.createElement('canvas');ec.width=ec.height=128;const eg=ec.getContext('2d');eg.beginPath();eg.arc(64,64,58,0,7);eg.fillStyle='#ffd21a';eg.fill();eg.lineWidth=9;eg.strokeStyle='#e8620c';eg.stroke();
+ eg.font='900 92px Arial Black, Arial, sans-serif';eg.textAlign='center';eg.textBaseline='middle';eg.lineWidth=7;eg.strokeStyle='#7a2e04';eg.strokeText('S',64,70);eg.fillStyle='#ff6a00';eg.fillText('S',64,70);
+ const et=new T.CanvasTexture(ec);et.colorSpace=T.SRGBColorSpace;const egm=new T.PlaneGeometry(.104,.104,8,8),eP=egm.attributes.position;for(let i=0;i<eP.count;i++){const x=eP.getX(i),y=eP.getY(i);eP.setZ(i,-(3.3*x*x+2.8*y*y))}egm.computeVertexNormals();
+ const em=new T.Mesh(egm,new T.MeshStandardMaterial({map:et,transparent:true,alphaTest:.4,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2}));em.position.set(0,-.012,.2835);br.add(em);
+ // the collar that ties the cape round his neck, with two yellow buttons
+ const cl_=new T.Mesh(new T.TorusGeometry(.118,.014,8,36),mt('#0e9f95',.7));cl_.scale.set(1,.72,1);cl_.position.set(0,.112,.172);cl_.rotation.x=-.55;br.add(cl_);
+ for(const q of [-1,1]){const k=new T.Mesh(new T.SphereGeometry(.019,14,10),Y);k.position.set(q*.112,.118,.150);br.add(k)}
+ return srSuitG.g={br,hm}}
 function srSuit(c,on){const g=srSuitG();g.br.visible=g.hm.visible=!!on;srCape().visible=!!on;if(cat.J.ch)cat.J.ch.visible=!on;if(c&&c.cs0)cat.J.root.scale.setScalar(on?c.cs0*1.3:c.cs0)}
 function srPoof(c){burst(c,cat.x,(cat.y||0)+.3,cat.z,26,[1,.62,.12],1.5,.3,.7,.9);burst(c,cat.x,(cat.y||0)+.3,cat.z,14,[1,.95,.4],1.1,.22,.6,1.2);c.fl=.5;c.flc='255,210,80';sfx.whoosh()}
 function srMorph(c){const t=c.t,a=SRA[c.k];
@@ -1985,12 +1996,15 @@ function drawHM(){if(role!=='cat'||G.scene!=='play')return;oc.save();
   box(W/2-bw/2,by,bw,fs*2.9,14,'rgba(150,20,10,.88)');oc.lineWidth=3;oc.strokeStyle='#ffd21a';oc.beginPath();oc.roundRect(W/2-bw/2,by,bw,fs*2.9,14);oc.stroke();oc.fillStyle='#fff';txt(s1,W/2,by+fs*.95);oc.fillStyle='#ffd21a';txt(s2,W/2,by+fs*2.05)}
  if(HMT)drawSR(HMT,0);oc.restore()}
 addEventListener('pointerdown',e=>{const c=HMT;if(!c||!c.tr)return;const r=c.tr;if(e.clientX>=r.x&&e.clientX<=r.x+r.w&&e.clientY>=r.y&&e.clientY<=r.y+r.h){e.stopPropagation();e.preventDefault();HMT=null}},true);
-// the cat's face on the hero cards: the white hard hat becomes the orange hero helmet with two ears
-{const im=new Image();im.onload=()=>{const n=im.width,cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,n,n),a=d.data;
- for(let y=0;y<n*.325;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4,mx=Math.max(a[i],a[i+1],a[i+2]),mn=Math.min(a[i],a[i+1],a[i+2]);if(mn>140&&mx-mn<45){const L=Math.min(1,mx/240);a[i]=238*L;a[i+1]=92*L;a[i+2]=8*L}}
- g.putImageData(d,0,0);const ear=(cx,s)=>{g.beginPath();g.moveTo(cx-s*n*.085,n*.15);g.lineTo(cx+s*n*.03,n*.005);g.lineTo(cx+s*n*.075,n*.13);g.closePath();g.fillStyle='#ff7a12';g.fill();g.lineWidth=Math.max(1.5,n/70);g.strokeStyle='#b5520a';g.stroke();
-  g.beginPath();g.moveTo(cx-s*n*.045,n*.13);g.lineTo(cx+s*n*.025,n*.045);g.lineTo(cx+s*n*.045,n*.125);g.closePath();g.fillStyle='#ffd21a';g.fill()};ear(n*.37,-1);ear(n*.63,1);
- g.fillStyle='#ffd21a';g.fillRect(n*.47,n*.03,n*.06,n*.075);
+// the cat's face on the hero cards: an orange cowl with holes for the eyes and the ears, and the S badge
+{const im=new Image();im.onload=()=>{const n=im.width,cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d');g.drawImage(im,0,0);
+ const L=document.createElement('canvas');L.width=L.height=n;const l=L.getContext('2d'),P=(x,y)=>[x*n,y*n],sh=()=>{l.beginPath();l.moveTo(...P(.15,.56));l.ellipse(.56*n,.43*n,.415*n,.38*n,0,PI*.97,PI*2.03);
+  for(const q of [[.90,.60],[.79,.605],[.68,.535],[.61,.505],[.54,.535],[.44,.615],[.29,.625],[.15,.56]])l.lineTo(...P(...q));l.closePath()};
+ sh();const gr=l.createRadialGradient(.42*n,.18*n,n*.02,.56*n,.40*n,n*.48);gr.addColorStop(0,'#ffb45a');gr.addColorStop(.45,'#ff7a12');gr.addColorStop(1,'#c4520a');l.fillStyle=gr;l.fill();
+ l.globalCompositeOperation='destination-out';for(const [x,y,rx,ry,r] of [[.435,.49,.088,.092,-.15],[.78,.47,.078,.088,.18],[.205,.47,.075,.085,.5],[.935,.42,.062,.085,-.4]]){l.beginPath();l.ellipse(x*n,y*n,rx*n,ry*n,r,0,7);l.fill()}
+ l.globalCompositeOperation='source-over';sh();l.lineWidth=Math.max(1.5,n/60);l.strokeStyle='#6e2a02';l.stroke();l.lineWidth=Math.max(1,n/90);for(const [x,y,rx,ry,r] of [[.435,.49,.088,.092,-.15],[.78,.47,.078,.088,.18],[.205,.47,.075,.085,.5],[.935,.42,.062,.085,-.4]]){l.beginPath();l.ellipse(x*n,y*n,rx*n,ry*n,r,0,7);l.stroke()}
+ g.drawImage(L,0,0);const bx=.56*n,by=.925*n,br=.068*n;g.beginPath();g.arc(bx,by,br,0,7);g.fillStyle='#ffd21a';g.fill();g.lineWidth=Math.max(1.5,n/70);g.strokeStyle='#e8620c';g.stroke();
+ g.font=`900 ${Math.round(br*1.5)}px Arial Black, Arial, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ff6a00';g.lineWidth=Math.max(1,n/110);g.strokeStyle='#7a2e04';g.strokeText('S',bx,by+br*.08);g.fillText('S',bx,by+br*.08);
  try{window.FACES.cat=cv.toDataURL('image/png');if(G.scene==='heroes')pickHero(hs,true)}catch(e){}};if(window.FACES&&window.FACES.cat)im.src=window.FACES.cat}
 function drawSR(c,bh){const q=SRT[c.k];if(!q||c.t<c.L)return;const k=calm?1:sm(c.L,c.L+.4,c.t),pw=c.bg?Math.min(W*.86,440):Math.min(W*.92,620),fs=c.bg?Math.round(Math.max(13,Math.min(17,W/24))):Math.round(Math.max(15,Math.min(22,W/21))),x=W/2,lw=pw-40;
  oc.save();oc.textAlign='center';oc.textBaseline='middle';oc.font=OF(fs,800);const A=srWrap(tr(q.l),lw);oc.font=OF(fs,700);const B=srWrap(tr(q.t),lw);
